@@ -1,59 +1,97 @@
 import customtkinter as ctk
 
+from app.ui.header import Header
 from app.ui.theme import *
+from app.ui.input_bar import InputBar
+from app.ui.chat_container import ChatContainer
+from app.ui.message_bubble import MessageBubble
+from app.ui.welcome_screen import WelcomeScreen
+
+from app.chatbot.engine import get_response
 
 
 class ChatScreen(ctk.CTkFrame):
 
     def __init__(self, parent):
-        super().__init__(
-            parent,
+        super().__init__(parent, fg_color=CHAT_AREA)
+
+        # Header
+        self.header = Header(self)
+        self.header.pack(fill="x")
+
+        # Main content
+        self.content = ctk.CTkFrame(
+            self,
             fg_color=CHAT_AREA
         )
+        self.content.pack(fill="both", expand=True)
 
-        self.create_widgets()
-
-    def create_widgets(self):
-
-        robot = ctk.CTkLabel(
-            self,
-            text="🤖",
-            font=("Helvetica", 60)
+        # Welcome Screen
+        self.welcome_screen = WelcomeScreen(
+            self.content,
+            self.start_chat
         )
-        robot.pack(pady=(80, 15))
+        self.welcome_screen.pack(fill="both", expand=True)
 
-        greeting = ctk.CTkLabel(
-            self,
-            text="Good Afternoon ☀️",
-            font=("Helvetica", 28, "bold"),
-            text_color=TEXT
-        )
-        greeting.pack()
+        # Chat container (hidden initially)
+        self.chat_container = None
 
-        welcome = ctk.CTkLabel(
+        # Input bar (hidden initially)
+        self.input_bar = InputBar(
             self,
-            text="Welcome to DecodeBot Pro",
-            font=("Helvetica", 22),
-            text_color=TEXT
-        )
-        welcome.pack(pady=(15, 10))
-
-        subtitle = ctk.CTkLabel(
-            self,
-            text="Your Personal AI Assistant",
-            font=("Helvetica", 16),
-            text_color=TEXT_SECONDARY
-        )
-        subtitle.pack()
-
-        start_button = ctk.CTkButton(
-            self,
-            text="🚀 Start Chat",
-            width=180,
-            height=45,
-            fg_color=PRIMARY,
-            hover_color=SECONDARY,
-            font=("Helvetica", 15, "bold")
+            self.handle_message
         )
 
-        start_button.pack(pady=40)
+    def start_chat(self):
+
+        # Remove welcome screen
+        self.welcome_screen.destroy()
+
+        # Show chat
+        self.chat_container = ChatContainer(self.content)
+        self.chat_container.pack(
+            fill="both",
+            expand=True,
+            padx=20,
+            pady=20
+        )
+
+        # Show input bar
+        self.input_bar.pack(
+            fill="x",
+            side="bottom"
+        )
+
+        # First bot message
+        self.handle_bot_message(
+            "👋 Welcome to DecodeBot Pro!\n\n"
+            "How can I help you today?"
+        )
+
+        self.input_bar.message_box.focus()
+
+    def handle_message(self, message):
+
+        if self.chat_container is None:
+            return
+
+        user = MessageBubble(
+            self.chat_container,
+            message,
+            "user"
+        )
+        self.chat_container.add_message(user)
+
+        response = get_response(message)
+
+        self.handle_bot_message(response)
+
+    def handle_bot_message(self, message):
+
+        bot = MessageBubble(
+            self.chat_container,
+            message,
+            "bot"
+        )
+
+        self.chat_container.add_message(bot)
