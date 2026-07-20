@@ -67,7 +67,11 @@ python3 main.py
 
 ## 📸 Screenshots
 
-(Add screenshots here)
+<img width="1398" height="832" alt="Screenshot 2026-07-20 at 12 30 24 PM" src="https://github.com/user-attachments/assets/1e37dd15-c18c-41d2-a845-9dffd61bf50c" />
+
+
+(<img width="1384" height="822" alt="Screenshot 2026-07-20 at 12 32 46 PM" src="https://github.com/user-attachments/assets/b8ab5b1b-1351-4f91-aa44-faaf7bfcb123" />
+
 
 ---
 
